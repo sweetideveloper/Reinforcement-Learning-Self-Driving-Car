@@ -283,7 +283,8 @@ class GaugeDraw(ImageDraw.ImageDraw):
 
                 if self.dial_format is not None and self.dial_format != 'None':
                     text = str(self.dial_format % label_value)
-                    string_size = self.dial_font.getsize(text)
+                    bbox = self.dial_font.getbbox(text)
+                    string_size = (bbox[2] - bbox[0], bbox[3] - bbox[1])
 
                     label_point = (self.gauge_origin[0] - self.radius * math.sin(angle) * 0.80,
                                    self.gauge_origin[1] + self.radius * math.cos(angle) * 0.80)
@@ -321,7 +322,8 @@ class GaugeDraw(ImageDraw.ImageDraw):
                         angle = math.radians(self.min_angle + angle * (self.max_angle - self.min_angle)
                                              + self.offset_angle)
 
-                        string_size = self.dial_label_font.getsize(self.dial_labels[k])
+                        bbox = self.dial_label_font.getbbox(self.dial_labels[k])
+                        string_size = (bbox[2] - bbox[0], bbox[3] - bbox[1])
 
                         label_point = (self.gauge_origin[0] - self.radius * math.sin(angle) * 0.80,
                                        self.gauge_origin[1] + self.radius * math.cos(angle) * 0.80)
@@ -338,8 +340,9 @@ class GaugeDraw(ImageDraw.ImageDraw):
             vpos = self.gauge_origin[1] + self.radius * 0.42 - (vstep * len(self.text_labels)) / 2
 
             for l in self.text_labels:
-                text = unicode(l.encode("utf-8"), 'utf8')
-                textsize = self.text_font.getsize(text)
+                text = str(l)
+                bbox = self.text_font.getbbox(text)
+                textsize = (bbox[2] - bbox[0], bbox[3] - bbox[1])
 
                 self.text((self.gauge_origin[0] - (textsize[0] / 2), vpos), text,
                           font=self.text_font, fill=self.colors['text'])

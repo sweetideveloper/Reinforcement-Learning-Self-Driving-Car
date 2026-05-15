@@ -30,6 +30,55 @@ This project implements reinforcement learning to generate a self-driving car-ag
 - NumPy
 - PIL
 
+## Running the simulator (quick start)
+
+Prerequisites:
+- Python 3.10–3.11 is recommended if you want to run the learning agent (TensorFlow). Python 3.14 can run the GUI in manual mode only.
+- A virtual environment is recommended.
+
+1) Create and activate a virtual environment:
+
+```
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1   # PowerShell (Windows)
+# or
+.venv\Scripts\activate.bat      # cmd (Windows)
+# or
+source .venv/bin/activate        # macOS / Linux
+```
+
+2) Install runtime dependencies:
+
+```
+python -m pip install -r requirements.txt
+# Note: on newer Python versions a compatible wheel for `pygame` may not exist.
+# If `pygame` fails to build, install the community wheels which support newer Pythons:
+python -m pip install pygame-ce Pillow numpy
+```
+
+3) Run the GUI (manual visual mode):
+
+```
+python gui.py
+```
+
+What the main libraries are used for:
+- **pygame / pygame-ce**: windowing and 2D rendering for the simulator GUI.
+- **Pillow (PIL)**: image handling used by the advanced gauge widget.
+- **NumPy**: array math for the simulation state, sensors and statistics.
+- **TensorFlow**: (optional) used by the reinforcement-learning agent; required only if you enable the deep agent.
+
+Notes about modes and TensorFlow:
+- By default the repository has the GUI configured to run in manual visual mode; the deep-learning agent is optional. To enable the agent you must:
+	- Use a Python version supported by TensorFlow (typically 3.10 or 3.11) and install TensorFlow separately.
+	- Set `DLAGENTENABLED = True` in [config.py](config.py) and (re)start the app.
+- If `pygame` compilation fails on Windows, prefer installing the `pygame-ce` wheel as shown above or use Python 3.11 with a matching wheel from PyPI.
+
+Troubleshooting tips:
+- If `ModuleNotFoundError: No module named 'pygame'` appears, confirm you installed the package into the active virtual environment.
+- If `tensorflow` is unavailable for your Python version, switch to Python 3.10/3.11 or run the GUI in manual mode (no TF required).
+
+
 # Model architecture
 
 ![architecture](https://raw.githubusercontent.com/songyanho/Reinforcement-Learning-for-Self-Driving-Cars/master/images/network_architecture.png)

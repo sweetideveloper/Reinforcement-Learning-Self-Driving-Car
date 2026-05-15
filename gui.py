@@ -18,17 +18,19 @@ from gui_util import draw_basic_road, \
     draw_actions, \
     draw_gauge, \
     draw_score
-from deep_traffic_agent import DeepTrafficAgent
-
-# Advanced view
-from advanced_view.road import AdvancedRoad
 
 import config
 
 # Model name
 model_name = config.MODEL_NAME
 
-deep_traffic_agent = DeepTrafficAgent(model_name)
+deep_traffic_agent = None
+if config.DLAGENTENABLED:
+    from deep_traffic_agent import DeepTrafficAgent
+    deep_traffic_agent = DeepTrafficAgent(model_name)
+
+# Advanced view
+from advanced_view.road import AdvancedRoad
 
 # Define game constant
 OPTIMAL_CARS_IN_SCENE = 15
@@ -49,7 +51,10 @@ else:
 
 lane_map = [[0 for x in range(7)] for y in range(100)]
 
-episode_count = deep_traffic_agent.model.get_count_episodes()
+if config.DLAGENTENABLED:
+    episode_count = deep_traffic_agent.model.get_count_episodes()
+else:
+    episode_count = 0
 
 speed_counter_avg = []
 hard_brake_avg = []
@@ -136,11 +141,11 @@ while episode_count < config.MAX_EPISODE + config.TESTING_EPISODE * 3:
                 if map_position:
                     new_car_speed = np.random.random_integers(30, 90)
                     new_car_y = 1010
-                    new_car_lane = int(np.random.choice(position, 1))
+                    new_car_lane = int(np.random.choice(position))
                 else:
                     new_car_speed = np.random.random_integers(30, 60)
                     new_car_y = -100
-                    new_car_lane = int(np.random.choice(position, 1))
+                    new_car_lane = int(np.random.choice(position))
                 # Decide lanes
                 new_car = Car(main_surface,
                               lane_map,
@@ -211,10 +216,11 @@ while episode_count < config.MAX_EPISODE + config.TESTING_EPISODE * 3:
 
         # Decide end of game
         if game_ended:
-            deep_traffic_agent.remember(score.score,
-                                        subject_car.get_vision(),
-                                        end_episode=True,
-                                        is_training=is_training)
+            if config.DLAGENTENABLED:
+                deep_traffic_agent.remember(score.score,
+                                            subject_car.get_vision(),
+                                            end_episode=True,
+                                            is_training=is_training)
             break
         elif frame >= config.MAX_FRAME_COUNT: # abs(score.score) >= config.GOAL:
             game_ended = True
@@ -241,19 +247,26 @@ while episode_count < config.MAX_EPISODE + config.TESTING_EPISODE * 3:
         if q_values is not None:
             deep_traffic_agent.model.log_q_values(q_values)
 
-    episode_count = deep_traffic_agent.model.increase_count_episodes()
+    if config.DLAGENTENABLED:
+        episode_count = deep_traffic_agent.model.increase_count_episodes()
+    else:
+        episode_count += 1
+
     avg_speed = np.average(speed_counter)
     if not is_training:
         speed_counter_avg.append(avg_speed)
-        deep_traffic_agent.model.log_testing_speed(avg_speed)
+        if config.DLAGENTENABLED:
+            deep_traffic_agent.model.log_testing_speed(avg_speed)
     else:
         print("Average speed for episode{}: {}".format(episode_count, avg_speed))
-        deep_traffic_agent.model.log_average_speed(avg_speed)
-    deep_traffic_agent.model.log_total_frame(frame)
-    deep_traffic_agent.model.log_terminated(frame < config.MAX_FRAME_COUNT - 1)
-    deep_traffic_agent.model.log_reward(score.score)
+        if config.DLAGENTENABLED:
+            deep_traffic_agent.model.log_average_speed(avg_speed)
 
-    deep_traffic_agent.model.log_hard_brake_count(subject_car.hard_brake_count)
+    if config.DLAGENTENABLED:
+        deep_traffic_agent.model.log_total_frame(frame)
+        deep_traffic_agent.model.log_terminated(frame < config.MAX_FRAME_COUNT - 1)
+        deep_traffic_agent.model.log_reward(score.score)
+        deep_traffic_agent.model.log_hard_brake_count(subject_car.hard_brake_count)
 
     if episode_count > config.MAX_EPISODE:
         alternate_line_switching.append(subject_car.alternate_line_switching)

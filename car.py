@@ -280,7 +280,7 @@ class Car():
             for x in range(min_x, max_x + 1)
             if self.lane_map[y][x] != 0])
 
-        vision = np.zeros((100, 7), dtype=np.int)
+        vision = np.zeros((100, 7), dtype=int)
         for car in cars_in_vision:
             for y in range(7):
                 vision[car[1] + y][car[0]] = 1

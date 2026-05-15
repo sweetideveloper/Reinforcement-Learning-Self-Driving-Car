@@ -32,8 +32,11 @@ class Point:
     def __mul__(self, scalar):
         return Point((self.x*scalar, self.y*scalar))
 
-    def __div__(self, scalar):
+    def __truediv__(self, scalar):
         return Point((self.x/scalar, self.y/scalar))
+
+    def __floordiv__(self, scalar):
+        return Point((self.x//scalar, self.y//scalar))
 
     def __len__(self):
         return int(math.sqrt(self.x**2 + self.y**2))
@@ -70,8 +73,8 @@ def draw_dashed_line(surf, color, start_pos, end_pos, width=1, dash_length=10):
     target = Point(end_pos)
     displacement = target - origin
     length = len(displacement)
-    slope = displacement/length
-    loop = length / dash_length
+    slope = displacement / length
+    loop = int(length / dash_length)
 
     for index in range(0, loop, 2):
         start = origin + (slope * index * dash_length)
@@ -92,8 +95,8 @@ def draw_dashed_line_delay(surf, color, start_pos, end_pos, width=1, dash_length
     target = Point(end_pos)
     displacement = target - origin
     length = len(displacement)
-    slope = displacement/length
-    loop = length / dash_length
+    slope = displacement / length
+    loop = int(length / dash_length)
 
     origin = origin + (slope * delay * 10)
 
