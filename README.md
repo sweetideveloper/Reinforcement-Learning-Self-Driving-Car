@@ -1,11 +1,3 @@
-![NTU logo](https://raw.githubusercontent.com/songyanho/Reinforcement-Learning-for-Self-Driving-Cars/master/images/ntu_logo.png)
-
-Nanyang Technological University, Singapore
-
-School of Computer Science and Engineering(SCSE)
-___
-
-### Final Year Project: SCE17-0434
 # Reinforcement Learning for Self-Driving Cars
 ___
 
